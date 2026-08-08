@@ -1,0 +1,16 @@
+{
+  "assets": [
+    {
+      "title": "Descriptive image title",
+      "alt": "Accessible description of the visible farm scene",
+      "category": "PINEAPPLES",
+      "tags": ["harvest", "field"],
+      "url": "https://authorised-source.example/image.jpg",
+      "provider": "Source library or Yasin Farms",
+      "creator": "Photographer name",
+      "license": "Usage permission or licence identifier",
+      "attributionUrl": "https://authorised-source.example/licence-page",
+      "usage": "GALLERY"
+    }
+  ]
+}

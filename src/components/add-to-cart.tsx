@@ -1,0 +1,1 @@
+"use client";import {ShoppingBasket} from "lucide-react";import {useCart} from "./cart-provider";import type {CatalogueItem} from "@/lib/data";export function AddToCart({product}:{product:CatalogueItem}){const {add}=useCart();return <button className="cta" onClick={()=>add(product)}>Add to enquiry basket <ShoppingBasket size={18}/></button>}

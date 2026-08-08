@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import request from "supertest";import {app} from "../src/app.js";
+test("health endpoint exposes no secrets",async()=>{const response=await request(app).get("/api/v1/health").expect(200);assert.equal(response.body.success,true);assert.equal(response.body.data.status,"healthy");assert.equal(JSON.stringify(response.body).includes("JWT"),false)});
+test("unknown routes return structured 404",async()=>{const response=await request(app).get("/api/v1/not-real").expect(404);assert.equal(response.body.success,false);assert.match(response.body.error.message,/Route not found/)});
+test("protected management routes reject anonymous requests",async()=>{const response=await request(app).get("/api/v1/management/orders").expect(401);assert.equal(response.body.error.message,"Authentication required")});
+test("registration validates strong credentials before database access",async()=>{const response=await request(app).post("/api/v1/auth/register").send({name:"A",email:"invalid",password:"weak"}).expect(422);assert.equal(response.body.error.message,"Validation failed")});

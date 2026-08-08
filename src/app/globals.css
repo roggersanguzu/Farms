@@ -2113,6 +2113,21 @@ footer {
 .tracking-steps i { position: relative; z-index: 1; display: block; width: 12px; height: 12px; margin: 0 auto 7px; border: 2px solid var(--line); border-radius: 50%; background: var(--paper); }
 .tracking-steps span.done::before, .tracking-steps span.done i { background: var(--leaf); border-color: var(--leaf); }
 .order-tracker > p { margin: 12px 0 0; color: var(--muted); font-size: 10px; }
+.order-items, .confirmation-items { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.order-items span, .confirmation-items span { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: var(--cream); border: 1px solid var(--line); font-size: 10px; }
+.order-items small, .confirmation-items small { color: var(--muted); font-size: 8px; }
+.brand-loader { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, #234d35 0, #102c1d 38%, #071a11 100%); color: white; text-align: center; }
+.loader-orbit { position: relative; width: 164px; height: 164px; display: grid; place-items: center; margin-bottom: 22px; }
+.loader-orbit svg { width: 94px; height: 68px; color: #f3ce72; animation: loader-breathe 1.8s ease-in-out infinite; }
+.loader-orbit span { position: absolute; inset: 0; border: 2px solid transparent; border-top-color: #f3ce72; border-right-color: rgba(243,206,114,.25); border-radius: 50%; animation: loader-spin 1.35s linear infinite; }
+.loader-orbit span:nth-child(2) { inset: 13px; border-top-color: #79ad82; border-right-color: transparent; animation-duration: 1.9s; animation-direction: reverse; }
+.loader-orbit span:nth-child(3) { inset: 27px; border-width: 1px; border-top-color: rgba(255,255,255,.8); animation-duration: 2.5s; }
+.brand-loader strong { font: 650 28px var(--font-display); letter-spacing: 4px; }
+.brand-loader > small { margin-top: 8px; color: #dbe7dd; font-size: 11px; letter-spacing: 1px; }
+.brand-loader > i { margin-top: 17px; color: #e9c76e; font-size: 8px; font-style: normal; letter-spacing: 2px; text-transform: uppercase; }
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+@keyframes loader-breathe { 0%,100% { transform: scale(.94); opacity: .78; } 50% { transform: scale(1.04); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .loader-orbit span, .loader-orbit svg { animation-duration: 4s; } }
 .account-list { margin-top: 25px; }
 .account-list h3 { display: flex; align-items: center; gap: 8px; font: 500 18px var(--font-display); }
 .account-list h3 svg { width: 18px; }

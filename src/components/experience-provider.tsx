@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
+import { BrandLoader } from "./brand-loader";
 type Language = "en" | "fr" | "ar";
 type Theme = "light" | "dark";
 const dictionaries = {
@@ -58,16 +59,17 @@ export function ExperienceProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [language, setLanguageState] = useState<Language>(() =>
-    typeof window === "undefined"
-      ? "en"
-      : (localStorage.getItem("yf_language") as Language) || "en",
-  );
-  const [theme, setTheme] = useState<Theme>(() =>
-    typeof window === "undefined"
-      ? "light"
-      : (localStorage.getItem("yf_theme") as Theme) || "light",
-  );
+  const [language, setLanguageState] = useState<Language>("en");
+  const [theme, setTheme] = useState<Theme>("light");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem("yf_language");
+    const savedTheme = localStorage.getItem("yf_theme");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (savedLanguage === "en" || savedLanguage === "fr" || savedLanguage === "ar") setLanguageState(savedLanguage);
+    if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
+    setMounted(true);
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
@@ -92,6 +94,7 @@ export function ExperienceProvider({
       }}
     >
       {children}
+      {!mounted && <BrandLoader />}
       <TranslationRuntime language={language} />
     </C.Provider>
   );

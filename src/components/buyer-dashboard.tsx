@@ -48,9 +48,10 @@ export function BuyerDashboard() {
               documents together.
             </p>
           </div>
-          <Link className="portal-cta" href="/products">
-            Browse products
-          </Link>
+          <div className="dashboard-actions">
+            <Link className="portal-cta secondary" href="/products">Browse products</Link>
+            {lines.length > 0 && <Link className="portal-cta" href="/checkout">Submit basket order</Link>}
+          </div>
         </div>
         <section className="metric-grid">
           <Metric
@@ -160,7 +161,7 @@ export function BuyerDashboard() {
   );
 }
 const tracking=["PENDING","QUOTED","CONFIRMED","PROCESSING","READY","DISPATCHED","IN_TRANSIT","DELIVERED"];
-function OrderTracker({order}:{order:BuyerOrder}){const current=tracking.indexOf(order.status);return <article className="order-tracker"><div className="order-tracker-head"><span><b>{order.orderNumber}</b><small>{new Date(order.createdAt).toLocaleString()} · {order.items.length} item{order.items.length===1?"":"s"}</small></span><strong>{order.status.replaceAll("_"," ")}</strong></div><div className="tracking-steps">{tracking.map((status,index)=><span className={index<=current?"done":""} key={status}><i/>{status.replaceAll("_"," ")}</span>)}</div>{order.statusHistory.at(-1)?.note&&<p>{order.statusHistory.at(-1)?.note}</p>}</article>}
+function OrderTracker({order}:{order:BuyerOrder}){const current=tracking.indexOf(order.status);return <article className="order-tracker"><div className="order-tracker-head"><span><b>{order.orderNumber}</b><small>{new Date(order.createdAt).toLocaleString()} · {order.items.length} item{order.items.length===1?"":"s"}</small></span><strong>{order.status.replaceAll("_"," ")}</strong></div><div className="order-items">{order.items.map((item,index)=><span key={`${item.name}-${index}`}><b>{item.name}</b><small>{item.quantity} {item.unit||"unit"}</small></span>)}</div><div className="tracking-steps">{tracking.map((status,index)=><span className={index<=current?"done":""} key={status}><i/>{status.replaceAll("_"," ")}</span>)}</div>{order.statusHistory.at(-1)?.note&&<p>{order.statusHistory.at(-1)?.note}</p>}</article>}
 function Metric({
   icon,
   label,

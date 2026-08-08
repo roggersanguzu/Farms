@@ -17,7 +17,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("yasin-cart-v2");
-      if (saved) setLines(JSON.parse(saved));
+      if (saved) { const parsed=JSON.parse(saved); if(Array.isArray(parsed)){
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setLines(parsed.filter((line):line is Line=>Boolean(line?.product?.slug)&&Number(line?.quantity)>0));
+      } }
+    } catch {
+      localStorage.removeItem("yasin-cart-v2");
     } finally {
       setReady(true);
     }

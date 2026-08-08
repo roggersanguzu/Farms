@@ -5,6 +5,7 @@ export type SessionUser = {
   _id: string;
   name: string;
   email: string;
+  phone?: string;
   role: "SUPER_ADMIN" | "MANAGER" | "BUYER" | "WORKER";
 };
 type AuthValue = {
@@ -18,6 +19,7 @@ type AuthValue = {
     password: string;
   }) => Promise<SessionUser>;
   logout: () => Promise<void>;
+  updateProfile: (data: { name: string; phone?: string }) => Promise<SessionUser>;
 };
 const Auth = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login: (email, password) =>
           authenticate("/auth/login", { email, password }),
         register: (data) => authenticate("/auth/register", data),
+        updateProfile: async (payload) => { const data=await api<{user:SessionUser}>("/auth/profile",{method:"PATCH",body:JSON.stringify(payload)});setUser(data.user);return data.user; },
         logout: async () => {
           await api("/auth/logout", { method: "POST" }).catch(() => null);
           sessionStorage.removeItem("yf_access");

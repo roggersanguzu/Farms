@@ -10,12 +10,12 @@ cloudinary.config({
   secure: true,
 });
 const manifest = JSON.parse(
-  await fs.readFile("backend/data/media-manifest.json", "utf8"),
+  (await fs.readFile("backend/data/media-manifest.json", "utf8")).replace(/^\uFEFF/, ""),
 );
 const receiptPath = "backend/data/cloudinary-receipt.json";
 let receipt = { assets: [], failures: [] };
 try {
-  receipt = JSON.parse(await fs.readFile(receiptPath, "utf8"));
+  receipt = JSON.parse((await fs.readFile(receiptPath, "utf8")).replace(/^\uFEFF/, ""));
 } catch {}
 const completed = new Set(receipt.assets.map((x) => x.source.url));
 const pending = manifest.assets.filter((x) => !completed.has(x.url));
@@ -91,7 +91,9 @@ const workers = Array.from({ length: 1 }, async () => {
       receipt.failures.push({ url: entry.url, message: error.message });
       console.error(`Skipped ${entry.title}: ${error.message}`);
     }
-    await fs.writeFile(receiptPath, JSON.stringify(receipt, null, 2));
+    const temporaryReceipt = `${receiptPath}.tmp`;
+    await fs.writeFile(temporaryReceipt, JSON.stringify(receipt, null, 2));
+    await fs.rename(temporaryReceipt, receiptPath);
   }
 });
 await Promise.all(workers);

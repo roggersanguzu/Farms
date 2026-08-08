@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import { formatDemoPrice, products, type CatalogueItem } from "@/lib/data";
 import { useCart } from "./cart-provider";
+import { api } from "@/lib/api";
+type ApiProduct={slug:string;name:string;description?:string;status:string;unit:string;price?:{amount?:number};minimumOrderQuantity?:number;images?:{url:string}[];category?:{name?:string;slug?:string};attributes?:Record<string,string>};
+function catalogueProduct(item:ApiProduct):CatalogueItem{const key=`${item.category?.name||""} ${item.category?.slug||""}`.toLowerCase();const mapped:CatalogueItem["category"]=key.includes("pineapple")?"Pineapples":key.includes("honey")?"Honey":key.includes("bird")||key.includes("chicken")||key.includes("duck")||key.includes("turkey")?"Birds":"Animals";const fallback=products.find(x=>x.category===mapped);return{slug:item.slug,name:item.name,category:mapped,group:item.attributes?.group||item.category?.slug||mapped.toLowerCase(),size:item.attributes?.size||"Standard",unit:item.unit,status:item.status==="ACTIVE"?"Available":"Seasonal",price:Number(item.price?.amount||0)/1000,image:item.images?.[0]?.url||fallback?.image||"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",description:item.description||"Published by the Yasin Farms management team.",minOrder:item.minimumOrderQuantity||1}}
 export function CatalogueBrowser({
   category,
   group,
@@ -20,10 +23,12 @@ export function CatalogueBrowser({
   const [query, setQuery] = useState("");
   const [size, setSize] = useState("All");
   const [sort, setSort] = useState("featured");
+  const [managed,setManaged]=useState<CatalogueItem[]>([]);
+  useEffect(()=>{api<ApiProduct[]>("/products?limit=100").then(items=>setManaged(items.map(catalogueProduct))).catch(()=>setManaged([]))},[]);
   const { add } = useCart();
   const base = useMemo(
     () =>
-      products.filter(
+      [...products.filter(staticItem=>!managed.some(item=>item.slug===staticItem.slug)),...managed].filter(
         (p) =>
           (!category ||
             (Array.isArray(category)
@@ -31,7 +36,7 @@ export function CatalogueBrowser({
               : p.category === category)) &&
           (!group || p.group === group),
       ),
-    [category, group],
+    [category, group, managed],
   );
   const sizes = ["All", ...new Set(base.map((p) => p.size))];
   const shown = useMemo(

@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import { useCallback, useEffect, useState } from "react";
 import { Download, Pencil, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
 
 type RecordItem = Record<string, unknown> & { _id: string };
 type Field = { name: string; label: string; type?: "text" | "number" | "date" | "select" | "textarea" | "checkbox"; required?: boolean; options?: string[]; defaultValue?: string | number | boolean; help?: string };
-type ModuleProps = { id: string; title: string; description: string; resource: string; fields: Field[]; columns: { key: string; label: string }[]; createLabel?: string; readOnly?: boolean };
+type ModuleProps = { id: string; title: string; description: string; resource: string; fields: Field[]; columns: { key: string; label: string }[]; createLabel?: string; readOnly?: boolean; allowCreate?: boolean };
 
 const display = (value: unknown) => {
   if (value === null || value === undefined || value === "") return "-";
@@ -22,8 +22,16 @@ const display = (value: unknown) => {
 function valueAt(item: RecordItem, path: string) {
   return path.split(".").reduce<unknown>((value, key) => value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined, item);
 }
+function setAt(payload: Record<string, unknown>, path: string, value: unknown) {
+  const parts = path.split(".");
+  let target = payload;
+  parts.forEach((part, index) => {
+    if (index === parts.length - 1) target[part] = value;
+    else { if (!target[part] || typeof target[part] !== "object") target[part] = {}; target = target[part] as Record<string, unknown>; }
+  });
+}
 
-export function ManagerModule({ id, title, description, resource, fields, columns, createLabel = "New record", readOnly = false }: ModuleProps) {
+export function ManagerModule({ id, title, description, resource, fields, columns, createLabel = "New record", readOnly = false, allowCreate = true }: ModuleProps) {
   const [items, setItems] = useState<RecordItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -42,10 +50,10 @@ export function ManagerModule({ id, title, description, resource, fields, column
     const data = new FormData(event.currentTarget); const payload: Record<string, unknown> = {};
     for (const field of fields) {
       const raw = data.get(field.name);
-      payload[field.name] = field.type === "checkbox" ? raw === "on" : field.type === "number" ? Number(raw) : raw;
+      setAt(payload, field.name, field.type === "checkbox" ? raw === "on" : field.type === "number" ? Number(raw) : raw);
     }
     try {
-      await api(`/management/${resource}${editing?._id ? `/${editing._id}` : ""}`, { method: editing?._id ? "PATCH" : "POST", body: JSON.stringify(payload) });
+      if(resource==="orders"&&editing?._id){const status=String(payload.status||editing.status);delete payload.status;await api(`/management/orders/${editing._id}`,{method:"PATCH",body:JSON.stringify(payload)});if(status!==editing.status)await api(`/orders/${editing._id}/status`,{method:"PATCH",body:JSON.stringify({status,note:"Status updated by farm management"})})}else await api(`/management/${resource}${editing?._id ? `/${editing._id}` : ""}`, { method: editing?._id ? "PATCH" : "POST", body: JSON.stringify(payload) });
       setEditing(undefined); await load();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save record"); }
   }
@@ -55,11 +63,11 @@ export function ManagerModule({ id, title, description, resource, fields, column
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not delete record"); }
   }
   return <section className="panel manager-module" id={id}>
-    <div className="panel-head"><div><small>Manager workspace</small><h2>{title}</h2><p>{description}</p></div><div className="module-actions"><button onClick={() => void load()} aria-label={`Refresh ${title}`}><RefreshCw /></button>{!readOnly && <button className="primary" onClick={() => setEditing(null)}><Plus /> {createLabel}</button>}</div></div>
+    <div className="panel-head"><div><small>Manager workspace</small><h2>{title}</h2><p>{description}</p></div><div className="module-actions"><button onClick={() => void load()} aria-label={`Refresh ${title}`}><RefreshCw /></button>{!readOnly && allowCreate && <button className="primary" onClick={() => setEditing(null)}><Plus /> {createLabel}</button>}</div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {editing !== undefined && <form className="manager-form" onSubmit={save}>
       <div className="manager-form-title"><b>{editing?._id ? `Edit ${title.toLowerCase()} record` : createLabel}</b><button type="button" onClick={() => setEditing(undefined)}><X /></button></div>
-      <div className="manager-fields">{fields.map((field) => <label className={field.type === "textarea" ? "wide" : ""} key={field.name}><span>{field.label}</span>{field.type === "select" ? <select name={field.name} required={field.required} defaultValue={String(editing?.[field.name] ?? field.defaultValue ?? "")}><option value="">Select</option>{field.options?.map((option) => <option key={option} value={option}>{option.replaceAll("_", " ")}</option>)}</select> : field.type === "textarea" ? <textarea name={field.name} required={field.required} defaultValue={String(editing?.[field.name] ?? field.defaultValue ?? "")} /> : field.type === "checkbox" ? <input name={field.name} type="checkbox" defaultChecked={Boolean(editing?.[field.name] ?? field.defaultValue)} /> : <input name={field.name} type={field.type || "text"} required={field.required} step={field.type === "number" ? "any" : undefined} defaultValue={String(editing?.[field.name] ?? field.defaultValue ?? "")} />}{field.help && <small>{field.help}</small>}</label>)}</div>
+      <div className="manager-fields">{fields.map((field) => <label className={field.type === "textarea" ? "wide" : ""} key={field.name}><span>{field.label}</span>{field.type === "select" ? <select name={field.name} required={field.required} defaultValue={String((editing ? valueAt(editing, field.name) : undefined) ?? field.defaultValue ?? "")}><option value="">Select</option>{field.options?.map((option) => <option key={option} value={option}>{option.replaceAll("_", " ")}</option>)}</select> : field.type === "textarea" ? <textarea name={field.name} required={field.required} defaultValue={String((editing ? valueAt(editing, field.name) : undefined) ?? field.defaultValue ?? "")} /> : field.type === "checkbox" ? <input name={field.name} type="checkbox" defaultChecked={Boolean((editing ? valueAt(editing, field.name) : undefined) ?? field.defaultValue)} /> : <input name={field.name} type={field.type || "text"} required={field.required} step={field.type === "number" ? "any" : undefined} defaultValue={String((editing ? valueAt(editing, field.name) : undefined) ?? field.defaultValue ?? "")} />}{field.help && <small>{field.help}</small>}</label>)}</div>
       <button className="portal-cta"><Save /> Save record</button>
     </form>}
     <div className="manager-table-wrap"><table className="manager-table"><thead><tr>{columns.map((column) => <th key={column.key}>{column.label}</th>)}<th>Actions</th></tr></thead><tbody>{items.map((item) => <tr key={item._id}>{columns.map((column) => <td key={column.key}>{display(valueAt(item, column.key))}</td>)}<td><div className="row-actions">{!readOnly && <><button onClick={() => setEditing(item)} aria-label="Edit"><Pencil /></button><button className="danger" onClick={() => void remove(item)} aria-label="Delete"><Trash2 /></button></>}</div></td></tr>)}</tbody></table></div>

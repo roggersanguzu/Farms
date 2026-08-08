@@ -61,7 +61,7 @@ const resources = {
   categories: Category,
   products: Product,
   customers: Customer,
-  orders: { Model: Order, populate: "buyer customer" },
+  orders: { model: Order, populate: "buyer customer" },
   payments: Payment,
   invoices: Invoice,
   farms: Farm,
@@ -77,8 +77,9 @@ const resources = {
   settings: Setting,
 };
 for (const [path, config] of Object.entries(resources)) {
-  const Model = config.Model || config;
-  const c = resourceController(Model, { populate: config.populate || "" });
+  const configured = typeof config === "object" && Object.hasOwn(config, "model");
+  const Model = configured ? config.model : config;
+  const c = resourceController(Model, { populate: configured ? config.populate || "" : "" });
   router.get(`/${path}`, authorize("MANAGER"), c.list);
   router.get(`/${path}/:id`, authorize("MANAGER"), c.get);
   router.post(`/${path}`, authorize("MANAGER"), c.create);

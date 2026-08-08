@@ -1,6 +1,6 @@
 ﻿# Yasin Farms agricultural commerce and operations platform
 
-An integrated platform for Yasin Farms Limited covering its three primary commercial areas,Pineapples, Animals and Honey,alongside wholesale purchasing, farm production, inventory, workforce administration and business reporting.
+An integrated platform for Yasin Farms Limited covering its three primary commercial areas, Pineapples, Animals and Honey, alongside wholesale purchasing, farm production, inventory, workforce administration and business reporting.
 
 ## Architecture
 
@@ -11,9 +11,9 @@ The backend uses Node.js, Express 5, MongoDB and Mongoose. It is separated into 
 ## Roles
 
 - **Manager:** protected access to reporting, products, media, orders, inventory, production, customers, workers, attendance, wages, payments, invoices, notifications and editable public content.
-- **Super Admin:** inherits manager authority and exclusively creates, activates, or suspends Manager and Worker accounts.
+- **Super Admin:** inherits manager authority and can create, activate, or suspend Manager and Worker accounts.
 - **Buyer:** registration, sign-in, product discovery, persistent enquiry basket and private purchasing workspace.
-- **Worker:** private task, schedule, attendance, wage and notification workspace. Worker and manager accounts must be created or assigned through authorised administration,not public registration.
+- **Worker:** private task, schedule, attendance, wage and notification workspace. Managers may create Worker accounts; Manager accounts require a Super Admin. Neither is available through public registration.
 
 Backend authorization is authoritative. Frontend navigation is never treated as a security boundary.
 
@@ -24,9 +24,8 @@ Backend authorization is authoritative. Frontend navigation is never treated as 
 3. Copy `.env.example` to `.env.local` if it does not already exist.
 4. Copy `backend/.env.example` to `backend/.env`.
 5. Enter MongoDB and unique JWT configuration values.
-6. Run `npm run dev` for the web application.
-7. Run `npm run server:dev` in a second terminal for the API.
-8. Run `npm run db:check` to verify that the configured MongoDB instance responds to a real database ping.
+6. Run `npm run dev` to start the web application and watched API together.
+7. Run `npm run db:check` to verify that the configured MongoDB instance responds to a real database ping.
 
 Frontend: `http://localhost:3000`
 API health: `http://localhost:5000/api/v1/health`
@@ -97,7 +96,8 @@ The models and environment boundaries are provider-neutral. No payment gateway o
 
 ## Commands
 
-- `npm run dev` , Next.js development server
+- `npm run dev` , Next.js development server and watched Express API
+- `npm run web:dev` , Next.js development server only
 - `npm run server:dev` , watched Express API
 - `npm run build` , optimized production frontend build
 - `npm run start` , production frontend server

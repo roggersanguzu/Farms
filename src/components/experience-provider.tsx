@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
@@ -136,8 +136,8 @@ function TranslationRuntime({ language }: { language: Language }) {
         if (!attributeOriginals.has(element)) attributeOriginals.set(element, value);
         attributes.push({ element, name: attribute, value: attributeOriginals.get(element) || value });
       }
-      for (let start = 0; start < nodes.length && !cancelled; start += 50) {
-        const batch = nodes.slice(start, start + 50);
+      for (let start = 0; start < nodes.length && !cancelled; start += 20) {
+        const batch = nodes.slice(start, start + 20);
         const texts = batch.map((node) => originals.get(node) || node.textContent || "");
         try {
           const result = await api<{ translations: string[] }>("/agent/translate", { method: "POST", body: JSON.stringify({ language, texts }) });
@@ -145,8 +145,8 @@ function TranslationRuntime({ language }: { language: Language }) {
           batch.forEach((node, index) => { node.textContent = result.translations[index] || texts[index]; });
         } catch { return; }
       }
-      for (let start = 0; start < attributes.length && !cancelled; start += 50) {
-        const batch = attributes.slice(start, start + 50);
+      for (let start = 0; start < attributes.length && !cancelled; start += 20) {
+        const batch = attributes.slice(start, start + 20);
         try {
           const result = await api<{ translations: string[] }>("/agent/translate", { method: "POST", body: JSON.stringify({ language, texts: batch.map((item) => item.value) }) });
           if (cancelled) return;

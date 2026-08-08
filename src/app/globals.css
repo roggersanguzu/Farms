@@ -2099,6 +2099,20 @@ footer {
 .account-settings label span { font-size: 9px; font-weight: 800; text-transform: uppercase; }
 .account-settings input { width: 100%; padding: 11px; border: 1px solid var(--line); }
 .form-success { padding: 10px 12px; color: #28603d; background: #e4f0e6; font-size: 12px; }
+.confirmation-badge { display: inline-block; padding: 7px 11px; background: #e4f0e6; color: #28603d; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.icon-refresh { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.icon-refresh svg { width: 16px; }
+.order-tracker { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.order-tracker-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+.order-tracker-head span { display: flex; flex-direction: column; gap: 5px; }
+.order-tracker-head small { color: var(--muted); font-size: 9px; }
+.order-tracker-head strong { padding: 6px 9px; background: #e4f0e6; color: #28603d; font-size: 8px; }
+.tracking-steps { display: grid; grid-template-columns: repeat(8, minmax(55px, 1fr)); margin-top: 18px; overflow-x: auto; }
+.tracking-steps span { position: relative; color: var(--muted); font-size: 7px; text-align: center; text-transform: uppercase; min-width: 65px; }
+.tracking-steps span::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--line); }
+.tracking-steps i { position: relative; z-index: 1; display: block; width: 12px; height: 12px; margin: 0 auto 7px; border: 2px solid var(--line); border-radius: 50%; background: var(--paper); }
+.tracking-steps span.done::before, .tracking-steps span.done i { background: var(--leaf); border-color: var(--leaf); }
+.order-tracker > p { margin: 12px 0 0; color: var(--muted); font-size: 10px; }
 .account-list { margin-top: 25px; }
 .account-list h3 { display: flex; align-items: center; gap: 8px; font: 500 18px var(--font-display); }
 .account-list h3 svg { width: 18px; }

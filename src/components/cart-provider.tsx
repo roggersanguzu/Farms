@@ -16,14 +16,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("yasin-cart");
+      const saved = localStorage.getItem("yasin-cart-v2");
       if (saved) setLines(JSON.parse(saved));
     } finally {
       setReady(true);
     }
   }, []);
   useEffect(() => {
-    if (ready) localStorage.setItem("yasin-cart", JSON.stringify(lines));
+    if (ready) localStorage.setItem("yasin-cart-v2", JSON.stringify(lines));
   }, [lines, ready]);
   const value = useMemo(
     () => ({

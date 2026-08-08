@@ -8,6 +8,7 @@ import {
   PackageOpen,
   ShoppingBasket,
   Wallet,
+  RefreshCw,
 } from "lucide-react";
 import { PortalShell } from "./portal-shell";
 import { useCart } from "./cart-provider";
@@ -21,15 +22,18 @@ type BuyerOrder = {
   paymentStatus: string;
   total: number | null;
   createdAt: string;
+  items: {name:string;quantity:number;unit?:string}[];
+  statusHistory: {status:string;changedAt:string;note?:string}[];
 };
 export function BuyerDashboard() {
   const { lines, count } = useCart();
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
+  const [ordersError,setOrdersError]=useState("");
   const [account,setAccount]=useState<{invoices:{_id:string;invoiceNumber:string;status:string;total:number}[];payments:{_id:string;reference?:string;status:string;amount:number}[];notifications:{_id:string;title:string;message:string;readAt?:string}[]}>({invoices:[],payments:[],notifications:[]});
+  async function loadOrders(){try{setOrdersError("");setOrders(await api<BuyerOrder[]>("/orders/mine"))}catch(cause){setOrdersError(cause instanceof Error?cause.message:"Orders could not be loaded")}}
   useEffect(() => {
-    api<BuyerOrder[]>("/orders/mine")
-      .then(setOrders)
-      .catch(() => setOrders([]));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadOrders();
     api<typeof account>("/buyer/account").then(setAccount).catch(()=>undefined);
   }, []);
   return (
@@ -75,7 +79,7 @@ export function BuyerDashboard() {
           />
         </section>
         <section className="dashboard-grid">
-          <article className="panel" id="orders">
+          <article className="panel">
             <div className="panel-head">
               <div>
                 <small>Enquiry basket</small>
@@ -106,25 +110,16 @@ export function BuyerDashboard() {
               </div>
             )}
           </article>
-          <article className="panel">
+          <article className="panel" id="orders">
             <div className="panel-head">
               <div>
                 <small>Status</small>
                 <h2>Recent orders</h2>
-              </div>
+              </div><button className="icon-refresh" onClick={()=>void loadOrders()} aria-label="Refresh orders"><RefreshCw/></button>
             </div>
+            {ordersError&&<p className="form-error">{ordersError}</p>}
             {orders.length ? (
-              orders.slice(0, 5).map((order) => (
-                <div className="module-row" key={order._id}>
-                  <span>
-                    <b>{order.orderNumber}</b>
-                    <small>
-                      {new Date(order.createdAt).toLocaleDateString()}
-                    </small>
-                  </span>
-                  <b>{order.status.replaceAll("_", " ")}</b>
-                </div>
-              ))
+              orders.map((order) => <OrderTracker order={order} key={order._id}/>)
             ) : (
               <div className="panel-empty">
                 <PackageOpen />
@@ -164,6 +159,8 @@ export function BuyerDashboard() {
     </PortalShell>
   );
 }
+const tracking=["PENDING","QUOTED","CONFIRMED","PROCESSING","READY","DISPATCHED","IN_TRANSIT","DELIVERED"];
+function OrderTracker({order}:{order:BuyerOrder}){const current=tracking.indexOf(order.status);return <article className="order-tracker"><div className="order-tracker-head"><span><b>{order.orderNumber}</b><small>{new Date(order.createdAt).toLocaleString()} · {order.items.length} item{order.items.length===1?"":"s"}</small></span><strong>{order.status.replaceAll("_"," ")}</strong></div><div className="tracking-steps">{tracking.map((status,index)=><span className={index<=current?"done":""} key={status}><i/>{status.replaceAll("_"," ")}</span>)}</div>{order.statusHistory.at(-1)?.note&&<p>{order.statusHistory.at(-1)?.note}</p>}</article>}
 function Metric({
   icon,
   label,
